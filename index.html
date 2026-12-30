@@ -1,0 +1,2925 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Sitzplatz Atelier Pro – Moderner Sitzplangenerator für Klassenräume mit pädagogischen Regeln, variabler Raumgröße, Smart-Verteilung und A4-PDF-Export.">
+<title>Sitzplatz Atelier Pro</title>
+<style>
+:root {
+  --bg-app: #f4f1ea;
+  --bg-panel: #ffffff;
+  --bg-subtle: #ebe6dc;
+  --bg-hover: #f7f4ee;
+  --border: #dfd9cd;
+  --border-strong: #c9c0b0;
+  --text-main: #23252a;
+  --text-muted: #666a73;
+  --text-soft: #8d919b;
+  --primary: #3b5bd9;
+  --primary-hover: #2d4bc2;
+  --primary-soft: #eef2ff;
+  --wood-top: #f3e4cc;
+  --wood-edge: #d7be98;
+  --wood-seat: #fcf8f1;
+  --wood-seat-filled: #ffffff;
+  --board-bg: #264136;
+  --board-frame: #8f6b47;
+  --success: #1f8a5b;
+  --success-soft: #e6f6ee;
+  --danger: #d14343;
+  --danger-soft: #fdecec;
+  --warn: #c47a12;
+  --warn-soft: #fef5e5;
+  --purple: #6b46c1;
+  --purple-soft: #f3eefe;
+  --shadow-sm: 0 2px 6px rgba(35, 37, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(35, 37, 42, 0.09);
+  --shadow-lg: 0 18px 42px rgba(35, 37, 42, 0.16);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-app);
+  color: var(--text-main);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: 13.5px;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  border-radius: var(--radius-sm);
+  padding: 7px 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 140ms ease, border-color 140ms ease, transform 100ms ease, box-shadow 140ms ease;
+}
+button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+button.soft-primary {
+  background: var(--primary-soft);
+  border-color: rgba(59, 91, 217, 0.28);
+  color: var(--primary);
+}
+button.soft-primary:hover:not(:disabled) {
+  background: #e2e9ff;
+}
+button.danger {
+  background: var(--danger-soft);
+  border-color: rgba(209, 67, 67, 0.3);
+  color: var(--danger);
+}
+button.danger:hover:not(:disabled) {
+  background: #fbd9d9;
+}
+button.icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* App Layout */
+.app-shell {
+  display: grid;
+  grid-template-columns: 316px 1fr;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 20;
+  box-shadow: 2px 0 12px rgba(35, 37, 42, 0.04);
+}
+
+.brand-bar {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.brand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.brand-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b5bd9, #5a77eb);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  box-shadow: 0 3px 8px rgba(59, 91, 217, 0.3);
+}
+.save-pill {
+  font-size: 11px;
+  color: var(--success);
+  background: var(--success-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.class-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.class-row select {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-app);
+  font-weight: 700;
+}
+
+/* Student Section */
+.students-header {
+  padding: 12px 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.students-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.count-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.filter-tabs {
+  margin: 0 16px 8px;
+  background: var(--bg-app);
+  padding: 3px;
+  border-radius: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.filter-tabs button {
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  border-radius: 7px;
+}
+.filter-tabs button.active {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+}
+
+.student-list {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: 4px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.student-list.drop-active {
+  background: var(--primary-soft);
+  outline: 2px dashed var(--primary);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+.empty-hint {
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  padding: 20px 10px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+}
+
+.student-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: grab;
+  user-select: none;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+.student-chip:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.student-chip.seated {
+  background: #faf8f4;
+  border-color: #e8e2d7;
+}
+.student-chip.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px rgba(59, 91, 217, 0.18);
+}
+.student-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  flex-shrink: 0;
+}
+.student-chip.seated .student-dot { background: var(--success); }
+.student-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rule-badges {
+  display: flex;
+  gap: 3px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.chip-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0.7;
+}
+.student-chip:hover .chip-actions { opacity: 1; }
+.chip-mini-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.chip-mini-btn:hover { background: var(--bg-subtle); color: var(--text-main); }
+
+/* Sidebar Lower Tools */
+.sidebar-tools {
+  border-top: 1px solid var(--border);
+  padding: 12px 14px 14px;
+  background: #fbfaf7;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.tool-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.layout-select-row {
+  display: flex;
+  gap: 6px;
+}
+.layout-select-row select {
+  flex: 1;
+  height: 33px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-weight: 600;
+}
+.divider-line {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+.sidebar-footer-links {
+  display: flex;
+  gap: 6px;
+}
+.sidebar-footer-links button { flex: 1; font-size: 12.5px; padding: 6px 8px; }
+
+/* Workspace */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.topbar {
+  height: 54px;
+  padding: 0 18px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 15;
+}
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stats-pill {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  background: var(--bg-app);
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stats-pill b { color: var(--text-main); }
+.room-dim-pill {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  background: var(--bg-app);
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.room-dim-reset {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 12px;
+  border: none;
+  background: var(--bg-panel);
+}
+
+/* Stage */
+.stage-viewport {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 36px 72px;
+  background-image: radial-gradient(rgba(160, 150, 134, 0.25) 1px, transparent 1px);
+  background-size: 20px 20px;
+  position: relative;
+}
+
+.room-container {
+  position: relative;
+  flex-shrink: 0;
+  transition: box-shadow 180ms ease;
+}
+
+.room {
+  position: relative;
+  background: #fdfcf9;
+  border: 2px solid #cfc6b6;
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  background-image:
+    linear-gradient(to right, rgba(185, 176, 160, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(185, 176, 160, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  user-select: none;
+  overflow: visible;
+}
+.room.resizing {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 91, 217, 0.15), var(--shadow-md);
+}
+
+.room-front-strip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 2;
+}
+.room-front-strip.top { top: 12px; }
+.room-front-strip.bottom { bottom: 12px; flex-direction: column-reverse; }
+
+.front-caption {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--text-soft);
+  text-transform: uppercase;
+}
+.chalkboard {
+  width: 240px;
+  height: 28px;
+  background: linear-gradient(180deg, #2b4a3d, #20382e);
+  border: 3px solid var(--board-frame);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+
+.room-back-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-soft);
+  opacity: 0.7;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+.room-back-label.bottom { bottom: 10px; }
+.room-back-label.top { top: 10px; }
+
+/* Alignment guides */
+.guide-line {
+  position: absolute;
+  background: rgba(59, 91, 217, 0.55);
+  pointer-events: none;
+  z-index: 30;
+  display: none;
+}
+.guide-v { width: 1px; top: 0; bottom: 0; }
+.guide-h { height: 1px; left: 0; right: 0; }
+
+/* Room Resize Handles */
+.room-resize-handle {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.room-resize-e {
+  top: 24px;
+  bottom: 24px;
+  right: -12px;
+  width: 22px;
+  cursor: ew-resize;
+}
+.room-resize-e::after {
+  content: "";
+  width: 5px;
+  height: 44px;
+  border-radius: 99px;
+  background: #bdb3a1;
+  transition: background 140ms ease, transform 140ms ease;
+}
+.room-resize-s {
+  left: 24px;
+  right: 24px;
+  bottom: -12px;
+  height: 22px;
+  cursor: ns-resize;
+}
+.room-resize-s::after {
+  content: "";
+  height: 5px;
+  width: 44px;
+  border-radius: 99px;
+  background: #bdb3a1;
+  transition: background 140ms ease, transform 140ms ease;
+}
+.room-resize-se {
+  right: -11px;
+  bottom: -11px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-panel);
+  border: 2px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: nwse-resize;
+  box-shadow: var(--shadow-sm);
+  transition: all 140ms ease;
+}
+.room-resize-e:hover::after, .room-resize-e.active::after,
+.room-resize-s:hover::after, .room-resize-s.active::after {
+  background: var(--primary);
+  transform: scale(1.15);
+}
+.room-resize-se:hover, .room-resize-se.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  transform: scale(1.12);
+}
+.room-size-overlay {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  background: rgba(31, 35, 40, 0.88);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 45;
+  display: none;
+}
+.room-size-overlay.visible { display: block; }
+
+/* Desks & Seats */
+.desk {
+  position: absolute;
+  background: linear-gradient(180deg, #f6ead6, #edd9ba);
+  border: 2px solid var(--wood-edge);
+  border-radius: 11px;
+  box-shadow: 0 4px 10px rgba(84, 62, 32, 0.11);
+  display: flex;
+  padding: 6px;
+  gap: 6px;
+  cursor: grab;
+  z-index: 5;
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+}
+.desk:hover { border-color: #bea072; }
+.desk.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 91, 217, 0.22), 0 8px 18px rgba(84, 62, 32, 0.16);
+  z-index: 12;
+}
+.desk.dragging {
+  cursor: grabbing;
+  opacity: 0.94;
+  z-index: 25;
+  box-shadow: 0 14px 28px rgba(35, 37, 42, 0.2);
+}
+.desk.vertical { flex-direction: column; }
+
+.seat {
+  flex: 1;
+  background: var(--wood-seat);
+  border: 1.5px dashed #d2be9e;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 5px;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  text-align: center;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.seat:hover { border-color: var(--primary); background: #fff; }
+.seat.occupied {
+  background: var(--wood-seat-filled);
+  border-style: solid;
+  border-color: #d6cbb8;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.seat.pinned {
+  border-color: var(--primary);
+  background: #f6f8ff;
+}
+.seat.drop-hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  border-style: solid;
+}
+.seat.conflict {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.seat-empty-lbl {
+  font-size: 11px;
+  color: #b4a38a;
+  font-weight: 600;
+  pointer-events: none;
+}
+.seat-student-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+  pointer-events: none;
+}
+.seat-badges {
+  font-size: 10px;
+  margin-top: 2px;
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  pointer-events: none;
+}
+.seat-ctrl {
+  position: absolute;
+  top: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 10px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.seat:hover .seat-ctrl, .seat.pinned .seat-pin { opacity: 1; }
+.seat-pin { left: 2px; }
+.seat-unseat { right: 2px; color: var(--danger); font-weight: 800; }
+
+/* Floating Bottom Dock */
+.floating-dock {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 35;
+}
+.trash-zone {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1.5px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.trash-zone:hover, .trash-zone.active {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 26, 33, 0.48);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 18px;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal-card {
+  background: var(--bg-panel);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-card.wide { max-width: 760px; }
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.modal-body { display: flex; flex-direction: column; gap: 12px; }
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.text-input, .text-area {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  outline: none;
+}
+.text-input:focus, .text-area:focus {
+  border-color: var(--primary);
+  background: #fff;
+}
+
+/* 3-way Position Selector in Rules Modal */
+.pos-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pos-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-app);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.pos-option:hover { border-color: var(--border-strong); color: var(--text-main); }
+.pos-option.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(59, 91, 217, 0.14);
+}
+
+.chip-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 130px;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.pick-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+}
+.pick-chip.prefer-active {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+.pick-chip.avoid-active {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Print Preview Modal */
+.print-preview-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.print-preview-box img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
+  background: #fff;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: #1f232a;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 200;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Direct Print */
+#directPrintContainer { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body > *:not(#directPrintContainer) { display: none !important; }
+  #directPrintContainer {
+    display: flex !important;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+  #directPrintContainer img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 270px 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand-bar">
+      <div class="brand-top">
+        <div class="brand-title">
+          <span class="brand-badge">🪑</span>
+          <span>Sitzplatz Atelier Pro</span>
+        </div>
+        <span class="save-pill" id="saveStatus">● Gespeichert</span>
+      </div>
+      <div class="class-row">
+        <select id="classPicker" aria-label="Klasse auswählen"></select>
+        <button class="icon-btn" id="btnNewClass" title="Neue Klasse anlegen">＋</button>
+        <button class="icon-btn" id="btnEditClass" title="Klasse umbenennen oder löschen">⋯</button>
+      </div>
+    </div>
+
+    <div class="students-header">
+      <h2>Kinder <span class="count-pill" id="studentTotalCount">0</span></h2>
+      <button class="soft-primary" id="btnEditNames" style="padding:5px 9px;font-size:12.5px;">＋ Liste / CSV</button>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="active" id="tabAll">Alle (<span id="countAll">0</span>)</button>
+      <button id="tabUnseated">Ohne Platz (<span id="countUnseated">0</span>)</button>
+    </div>
+
+    <div class="student-list" id="studentList" aria-label="Kinderliste"></div>
+
+    <div class="sidebar-tools">
+      <span class="eyebrow">Raum gestalten</span>
+      <div class="tool-grid-2">
+        <button id="btnAddSingle">＋ Einzeltisch</button>
+        <button id="btnAddDouble">＋ Doppeltisch</button>
+      </div>
+      <button id="btnAddRow">＋ Bankreihe (3 Doppeltische)</button>
+      <div class="layout-select-row">
+        <select id="layoutPreset" aria-label="Vorlage wählen">
+          <option value="">Vorlage anwenden…</option>
+          <option value="rows">Reihen (Klassisch)</option>
+          <option value="groups">Gruppentische (4er-Inseln)</option>
+          <option value="u">U-Form</option>
+          <option value="empty">Leerer Raum</option>
+        </select>
+        <button class="icon-btn" id="btnUndo" title="Rückgängig (Strg+Z)">↶</button>
+        <button class="icon-btn" id="btnRedo" title="Wiederholen (Strg+Y)">↷</button>
+      </div>
+
+      <div class="divider-line"></div>
+      <span class="eyebrow">Verteilung</span>
+      <button class="primary" id="btnSmartAssign">✨ Smart verteilen (mit Regeln)</button>
+      <button id="btnUnseatAll">Alle unfixierten Plätze freigeben</button>
+
+      <div class="divider-line"></div>
+      <div class="sidebar-footer-links">
+        <button id="btnBackup">💾 Sicherung</button>
+        <button id="btnHelp">ⓘ Hilfe</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <section class="workspace">
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="stats-pill">
+          <span><b id="statSeats">0</b> Plätze</span>
+          <span>·</span>
+          <span><b id="statSeated">0</b> belegt</span>
+          <span>·</span>
+          <span><b id="statFree">0</b> frei</span>
+        </div>
+        <button id="btnPerspective" title="Zwischen Schüler- und Lehrerblick wechseln">👁 Schülerblick</button>
+      </div>
+      <div class="topbar-group">
+        <div class="room-dim-pill" title="Ziehe an den Griffen am Raumrand, um Länge und Breite anzupassen">
+          <span id="roomDimText">10,0 m × 6,8 m</span>
+          <button class="room-dim-reset" id="btnResetRoomSize" title="Raumgröße zurücksetzen">↺</button>
+        </div>
+        <button class="primary" id="btnPrintPdf">🖨 PDF / Drucken</button>
+      </div>
+    </header>
+
+    <div class="stage-viewport" id="stageViewport">
+      <div class="room-container" id="roomContainer">
+        <div class="room" id="room" tabindex="0">
+          <div class="room-front-strip top" id="frontStrip">
+            <span class="front-caption">Vorne im Klassenraum</span>
+            <div class="chalkboard">TAFEL</div>
+          </div>
+          <div class="guide-line guide-v" id="guideV"></div>
+          <div class="guide-line guide-h" id="guideH"></div>
+          <div id="desksLayer"></div>
+          <div class="room-back-label bottom" id="backLabel">Hinten im Klassenraum</div>
+          <div class="room-size-overlay" id="roomSizeOverlay">10,0 m × 6,8 m</div>
+        </div>
+        <div class="room-resize-handle room-resize-e" id="resizeE" title="Raumbreite anpassen"></div>
+        <div class="room-resize-handle room-resize-s" id="resizeS" title="Raumlänge anpassen"></div>
+        <div class="room-resize-handle room-resize-se" id="resizeSE" title="Raumbreite & -länge anpassen">↘</div>
+      </div>
+
+      <div class="floating-dock">
+        <button id="btnRotateDesk" disabled title="Ausgewählten Tisch um 90° drehen (Taste R oder Rechtsklick)">↻ 90° drehen</button>
+        <button id="btnDuplicateDesk" disabled title="Ausgewählten Tisch duplizieren">⧉ Duplizieren</button>
+        <div class="trash-zone" id="trashZone" title="Tisch hierher ziehen oder ausgewählten Tisch löschen">🗑 Papierkorb</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal: Names & CSV -->
+<div class="modal-backdrop" id="modalNames">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Kinderliste bearbeiten</h3>
+      <button class="icon-btn" data-close="modalNames">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" id="btnCsvPick">📄 CSV / Textdatei laden</button>
+        <input type="file" id="csvFileInput" accept=".csv,.txt,text/csv,text/plain" hidden>
+        <span id="csvInfo" style="font-size:12px;color:var(--text-muted);"></span>
+      </div>
+      <div>
+        <label class="field-label" for="namesTextarea">Ein Name pro Zeile (bestehende Regeln & Plätze bleiben bei gleichen Namen erhalten):</label>
+        <textarea class="text-area" id="namesTextarea" rows="11" placeholder="Anna&#10;Ben&#10;Clara&#10;David"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button data-close="modalNames">Abbrechen</button>
+      <button class="primary" id="btnSaveNames">Klassenliste übernehmen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Student Rules -->
+<div class="modal-backdrop" id="modalRules">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="rulesModalTitle">Regeln für …</h3>
+      <button class="icon-btn" data-close="modalRules">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <span class="field-label">Sitzposition im Raum</span>
+        <div class="pos-selector" id="posSelector">
+          <button type="button" class="pos-option" data-pos="any"><span>○</span><span>Egal</span></button>
+          <button type="button" class="pos-option" data-pos="front"><span>⭐</span><span>Vorne sitzen</span></button>
+          <button type="button" class="pos-option" data-pos="back"><span>🔽</span><span>Ganz hinten</span></button>
+        </div>
+      </div>
+      <div>
+        <span class="field-label">💚 Gerne neben (Partnerwunsch)</span>
+        <div class="chip-picker" id="preferPicker"></div>
+      </div>
+      <div>
+        <span class="field-label">🚫 Nicht neben (trennen)</span>
+        <div class="chip-picker" id="avoidPicker"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button data-close="modalRules">Abbrechen</button>
+      <button class="primary" id="btnSaveRules">Regeln speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Class Create / Edit -->
+<div class="modal-backdrop" id="modalClass">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="classModalTitle">Neue Klasse</h3>
+      <button class="icon-btn" data-close="modalClass">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="field-label" for="classNameInput">Klassenname</label>
+        <input class="text-input" id="classNameInput" maxlength="50" placeholder="z. B. Klasse 4a">
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button class="danger" id="btnDeleteClass">Klasse löschen</button>
+      <div style="display:flex;gap:8px;">
+        <button data-close="modalClass">Abbrechen</button>
+        <button class="primary" id="btnSaveClass">Speichern</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Print / PDF Export -->
+<div class="modal-backdrop" id="modalPrint">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3>A4-Druckvorschau &amp; PDF-Export</h3>
+      <button class="icon-btn" data-close="modalPrint">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="print-preview-box">
+        <img id="printPreviewImg" alt="Vorschau des Sitzplans">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--text-muted);">
+        <span id="printMetaText">Format: A4 Querformat</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--text-main);">
+          <input type="checkbox" id="chkShowBadgesPrint" checked> Regel-Symbole (⭐/🔽/📌) mitdrucken
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button data-close="modalPrint">Schließen</button>
+      <button id="btnDownloadPng">🖼 Als PNG</button>
+      <button id="btnDirectPrint">🖨 Direkt drucken</button>
+      <button class="primary" id="btnDownloadPdf">⬇ Als PDF herunterladen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Backup -->
+<div class="modal-backdrop" id="modalBackup">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Klassen sichern &amp; wiederherstellen</h3>
+      <button class="icon-btn" data-close="modalBackup">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0;font-size:13.5px;color:var(--text-muted);line-height:1.5;">
+        Alle Daten bleiben ausschließlich in deinem Browser gespeichert. Mit einer Sicherungsdatei kannst du deine Klassen auf ein anderes Gerät übertragen oder archivieren.
+      </p>
+      <div class="tool-grid-2">
+        <button class="primary" id="btnExportJson">⬇ Sicherung speichern (.json)</button>
+        <button id="btnImportJson">⬆ Sicherung laden (.json)</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+      </div>
+      <div id="backupStatusMsg" style="font-size:12.5px;color:var(--success);font-weight:600;"></div>
+    </div>
+    <div class="modal-foot">
+      <button data-close="modalBackup">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Help -->
+<div class="modal-backdrop" id="modalHelp">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>So funktioniert Sitzplatz Atelier Pro</h3>
+      <button class="icon-btn" data-close="modalHelp">×</button>
+    </div>
+    <div class="modal-body" style="font-size:13.5px;line-height:1.55;color:var(--text-muted);">
+      <p style="margin:0;"><b style="color:var(--text-main);">1. Raum anpassen:</b> Ziehe an den Griffen am rechten oder unteren Rand (oder an der Ecke ↘), um Länge und Breite deines echten Klassenraums einzustellen. Tische kannst du frei verschieben, per Rechtsklick oder Taste <b>R</b> um 90° drehen und mit <b>Entf</b> löschen.</p>
+      <p style="margin:0;"><b style="color:var(--text-main);">2. Kinder &amp; Regeln:</b> Trage Namen ein oder lade eine CSV-Datei. Über das <b>⚙-Symbol</b> neben jedem Namen legst du <i>⭐ Vorne</i>, <i>🔽 Ganz hinten</i>, <i>💚 Partnerwünsche</i> und <i>🚫 Trennen-Regeln</i> fest.</p>
+      <p style="margin:0;"><b style="color:var(--text-main);">3. Verteilen &amp; Exportieren:</b> Ziehe Kinder auf Plätze (oder klicke Kind → Platz). Fixiere feste Plätze mit <b>📌</b> und nutze <b>✨ Smart verteilen</b> für den Rest. Über <b>PDF / Drucken</b> speicherst du den fertigen Plan direkt als A4-PDF.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="primary" data-close="modalHelp">Alles klar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="directPrintContainer"><img id="directPrintImg" alt=""></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'sitzplatz_atelier_pro_v2';
+  const GRID = 20;
+  const PX_PER_METER = 100;
+  const DEFAULT_W = 1000;
+  const DEFAULT_H = 680;
+  const MIN_W = 520, MAX_W = 1600;
+  const MIN_H = 420, MAX_H = 1200;
+
+  const DESK_SIZES = {
+    single: { w: 94, h: 66 },
+    double: { w: 176, h: 66 }
+  };
+
+  let state = {
+    activeClassId: null,
+    classes: []
+  };
+
+  let ui = {
+    filter: 'all',
+    selectedStudentId: null,
+    selectedDeskId: null,
+    teacherView: false,
+    editingRulesStudentId: null,
+    editingRulesPos: 'any',
+    editingRulesPrefer: new Set(),
+    editingRulesAvoid: new Set(),
+    classModalMode: 'new',
+    history: [],
+    future: [],
+    lastCanvasDataUrl: null
+  };
+
+  // --- Utilities ---
+  const $ = id => document.getElementById(id);
+  const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9);
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const snap = v => Math.round(v / GRID) * GRID;
+  const fmtMeters = px => (px / PX_PER_METER).toFixed(1).replace('.', ',') + ' m';
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function getActiveClass() {
+    return state.classes.find(c => c.id === state.activeClassId) || state.classes[0];
+  }
+
+  function deskDims(desk) {
+    const base = DESK_SIZES[desk.type] || DESK_SIZES.double;
+    const vertical = (desk.rot % 180) !== 0;
+    return vertical ? { w: base.h, h: base.w, vertical: true } : { w: base.w, h: base.h, vertical: false };
+  }
+
+  // --- Default Demo Data ---
+  function createRowsDesks(roomW = DEFAULT_W, roomH = DEFAULT_H) {
+    const desks = [];
+    const cols = 3, rows = 4;
+    const dw = DESK_SIZES.double.w, dh = DESK_SIZES.double.h;
+    const gapX = Math.max(36, Math.min(80, Math.floor((roomW - cols * dw - 120) / (cols - 1))));
+    const totalW = cols * dw + (cols - 1) * gapX;
+    const startX = snap(Math.max(40, (roomW - totalW) / 2));
+    const startY = 100;
+    const gapY = Math.max(46, Math.min(72, Math.floor((roomH - startY - 80 - rows * dh) / (rows - 1))));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        desks.push({
+          id: uid('d'),
+          type: 'double',
+          x: clamp(snap(startX + c * (dw + gapX)), 20, roomW - dw - 20),
+          y: clamp(snap(startY + r * (dh + gapY)), 60, roomH - dh - 40),
+          rot: 0,
+          seats: [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+        });
+      }
+    }
+    return desks;
+  }
+
+  function createDefaultClass(name = 'Klasse 3b', withDemo = true) {
+    const demoNames = withDemo ? [
+      'Anna', 'Ben', 'Clara', 'David', 'Elena', 'Felix',
+      'Greta', 'Hannah', 'Jonas', 'Klara', 'Leon', 'Mia',
+      'Noah', 'Olivia', 'Paul', 'Rosa', 'Sam', 'Tina'
+    ] : [];
+    const students = demoNames.map(n => ({
+      id: uid('s'),
+      name: n,
+      position: 'any', // 'any' | 'front' | 'back'
+      prefer: [],
+      avoid: []
+    }));
+    return {
+      id: uid('cls'),
+      name,
+      roomW: DEFAULT_W,
+      roomH: DEFAULT_H,
+      desks: createRowsDesks(DEFAULT_W, DEFAULT_H),
+      students
+    };
+  }
+
+  // --- Persistence & History ---
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const pill = $('saveStatus');
+      pill.textContent = '● Gespeichert';
+    } catch (e) {
+      console.warn('Speichern fehlgeschlagen', e);
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.classes) && parsed.classes.length) {
+          // Ensure schema compatibility
+          parsed.classes.forEach(cls => {
+            cls.roomW = clamp(cls.roomW || DEFAULT_W, MIN_W, MAX_W);
+            cls.roomH = clamp(cls.roomH || DEFAULT_H, MIN_H, MAX_H);
+            (cls.students || []).forEach(s => {
+              if (!s.position) s.position = s.front ? 'front' : 'any';
+              if (!Array.isArray(s.prefer)) s.prefer = [];
+              if (!Array.isArray(s.avoid)) s.avoid = [];
+            });
+          });
+          state = parsed;
+          if (!state.classes.some(c => c.id === state.activeClassId)) {
+            state.activeClassId = state.classes[0].id;
+          }
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Laden fehlgeschlagen', e);
+    }
+    const def = createDefaultClass('Klasse 3b', true);
+    state = { activeClassId: def.id, classes: [def] };
+    saveState();
+  }
+
+  function pushHistory() {
+    const cls = getActiveClass();
+    ui.history.push(JSON.stringify(cls));
+    if (ui.history.length > 40) ui.history.shift();
+    ui.future = [];
+    updateUndoRedoButtons();
+  }
+
+  function undo() {
+    if (!ui.history.length) return;
+    const cls = getActiveClass();
+    ui.future.push(JSON.stringify(cls));
+    const prev = JSON.parse(ui.history.pop());
+    const idx = state.classes.findIndex(c => c.id === cls.id);
+    if (idx !== -1) state.classes[idx] = prev;
+    saveState();
+    renderAll();
+    showToast('Rückgängig gemacht');
+  }
+
+  function redo() {
+    if (!ui.future.length) return;
+    const cls = getActiveClass();
+    ui.history.push(JSON.stringify(cls));
+    const next = JSON.parse(ui.future.pop());
+    const idx = state.classes.findIndex(c => c.id === cls.id);
+    if (idx !== -1) state.classes[idx] = next;
+    saveState();
+    renderAll();
+    showToast('Wiederhergestellt');
+  }
+
+  function updateUndoRedoButtons() {
+    $('btnUndo').disabled = ui.history.length === 0;
+    $('btnRedo').disabled = ui.future.length === 0;
+  }
+
+  // --- Helpers for Seat Mapping & Conflicts ---
+  function getSeatMap(cls) {
+    const map = new Map(); // studentId -> { desk, seatIndex, seat }
+    cls.desks.forEach(d => {
+      d.seats.forEach((seat, idx) => {
+        if (seat.studentId) map.set(seat.studentId, { desk: d, seatIndex: idx, seat });
+      });
+    });
+    return map;
+  }
+
+  function getAdjacentStudentIds(cls, desk, seatIndex) {
+    const res = new Set();
+    // Same desk partner
+    desk.seats.forEach((s, i) => {
+      if (i !== seatIndex && s.studentId) res.add(s.studentId);
+    });
+    // Nearby desks (within ~210px center distance)
+    const dimA = deskDims(desk);
+    const cxA = desk.x + dimA.w / 2;
+    const cyA = desk.y + dimA.h / 2;
+    cls.desks.forEach(other => {
+      if (other.id === desk.id) return;
+      const dimB = deskDims(other);
+      const cxB = other.x + dimB.w / 2;
+      const cyB = other.y + dimB.h / 2;
+      const dist = Math.hypot(cxA - cxB, cyA - cyB);
+      if (dist < 145) {
+        other.seats.forEach(s => { if (s.studentId) res.add(s.studentId); });
+      }
+    });
+    return res;
+  }
+
+  function hasConflict(cls, student, desk, seatIndex) {
+    if (!student) return false;
+    const adj = getAdjacentStudentIds(cls, desk, seatIndex);
+    for (const avoidId of student.avoid) {
+      if (adj.has(avoidId)) return true;
+    }
+    // Check symmetric avoid
+    for (const otherId of adj) {
+      const other = cls.students.find(s => s.id === otherId);
+      if (other && other.avoid.includes(student.id)) return true;
+    }
+    return false;
+  }
+
+  // --- Rendering ---
+  function renderClassPicker() {
+    const sel = $('classPicker');
+    sel.innerHTML = '';
+    state.classes.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      if (c.id === state.activeClassId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderStudents() {
+    const cls = getActiveClass();
+    const seatMap = getSeatMap(cls);
+    const list = $('studentList');
+    list.innerHTML = '';
+
+    const total = cls.students.length;
+    const unseatedCount = cls.students.filter(s => !seatMap.has(s.id)).length;
+    $('studentTotalCount').textContent = total;
+    $('countAll').textContent = total;
+    $('countUnseated').textContent = unseatedCount;
+
+    const filtered = cls.students.filter(s => ui.filter === 'all' || !seatMap.has(s.id));
+
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-hint';
+      empty.textContent = total === 0
+        ? 'Noch keine Kinder eingetragen. Klicke oben auf „＋ Liste / CSV“.'
+        : 'Alle Kinder haben bereits einen Platz! 🎉';
+      list.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(s => {
+      const isSeated = seatMap.has(s.id);
+      const chip = document.createElement('div');
+      chip.className = 'student-chip' + (isSeated ? ' seated' : '') + (ui.selectedStudentId === s.id ? ' selected' : '');
+      chip.draggable = true;
+      chip.dataset.studentId = s.id;
+
+      let badges = '';
+      if (s.position === 'front') badges += '<span title="Muss vorne sitzen">⭐</span>';
+      if (s.position === 'back') badges += '<span title="Muss ganz hinten sitzen">🔽</span>';
+      if (s.prefer.length) badges += '<span title="Hat Partnerwunsch">💚</span>';
+      if (s.avoid.length) badges += '<span title="Hat Trennen-Regel">🚫</span>';
+
+      chip.innerHTML = `
+        <span class="student-dot" title="${isSeated ? 'Hat einen Platz' : 'Ohne Platz'}"></span>
+        <span class="student-name"></span>
+        <span class="rule-badges">${badges}</span>
+        <span class="chip-actions">
+          <button class="chip-mini-btn btn-rules" title="Regeln bearbeiten">⚙</button>
+        </span>
+      `;
+      chip.querySelector('.student-name').textContent = s.name;
+
+      chip.addEventListener('click', e => {
+        if (e.target.closest('.btn-rules')) {
+          openRulesModal(s.id);
+          return;
+        }
+        ui.selectedStudentId = (ui.selectedStudentId === s.id) ? null : s.id;
+        renderStudents();
+      });
+
+      chip.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'student', studentId: s.id }));
+        e.dataTransfer.effectAllowed = 'move';
+      });
+
+      list.appendChild(chip);
+    });
+  }
+
+  function renderRoom() {
+    const cls = getActiveClass();
+    const room = $('room');
+    room.style.width = cls.roomW + 'px';
+    room.style.height = cls.roomH + 'px';
+
+    const dimText = `${fmtMeters(cls.roomW)} × ${fmtMeters(cls.roomH)}`;
+    $('roomDimText').textContent = dimText;
+    $('roomSizeOverlay').textContent = dimText;
+
+    // Perspective visuals
+    const frontStrip = $('frontStrip');
+    const backLabel = $('backLabel');
+    if (ui.teacherView) {
+      frontStrip.classList.remove('top');
+      frontStrip.classList.add('bottom');
+      backLabel.classList.remove('bottom');
+      backLabel.classList.add('top');
+      $('btnPerspective').textContent = '🎓 Lehrerblick';
+      $('btnPerspective').classList.add('soft-primary');
+    } else {
+      frontStrip.classList.remove('bottom');
+      frontStrip.classList.add('top');
+      backLabel.classList.remove('top');
+      backLabel.classList.add('bottom');
+      $('btnPerspective').textContent = '👁 Schülerblick';
+      $('btnPerspective').classList.remove('soft-primary');
+    }
+
+    const layer = $('desksLayer');
+    layer.innerHTML = '';
+
+    let totalSeats = 0, occupiedSeats = 0;
+
+    cls.desks.forEach(desk => {
+      const dim = deskDims(desk);
+      const dispX = ui.teacherView ? (cls.roomW - desk.x - dim.w) : desk.x;
+      const dispY = ui.teacherView ? (cls.roomH - desk.y - dim.h) : desk.y;
+
+      const el = document.createElement('div');
+      el.className = 'desk' + (dim.vertical ? ' vertical' : '') + (ui.selectedDeskId === desk.id ? ' selected' : '');
+      el.style.left = dispX + 'px';
+      el.style.top = dispY + 'px';
+      el.style.width = dim.w + 'px';
+      el.style.height = dim.h + 'px';
+      el.dataset.deskId = desk.id;
+
+      // Seat visual order reverses in teacherView so left/right stays true to real room
+      const seatIndices = desk.seats.map((_, i) => i);
+      if (ui.teacherView) seatIndices.reverse();
+
+      seatIndices.forEach(seatIdx => {
+        totalSeats++;
+        const seat = desk.seats[seatIdx];
+        const student = seat.studentId ? cls.students.find(s => s.id === seat.studentId) : null;
+        if (student) occupiedSeats++;
+
+        const seatEl = document.createElement('div');
+        const conflict = student ? hasConflict(cls, student, desk, seatIdx) : false;
+        seatEl.className = 'seat'
+          + (student ? ' occupied' : '')
+          + (seat.pinned ? ' pinned' : '')
+          + (conflict ? ' conflict' : '');
+        seatEl.dataset.deskId = desk.id;
+        seatEl.dataset.seatIdx = seatIdx;
+
+        if (student) {
+          seatEl.draggable = true;
+          let badges = '';
+          if (student.position === 'front') badges += '⭐';
+          if (student.position === 'back') badges += '🔽';
+          if (conflict) badges += '⚠️';
+
+          seatEl.innerHTML = `
+            <button class="seat-ctrl seat-pin" title="${seat.pinned ? 'Fixierung lösen' : 'Platz fixieren (bleibt bei Smart-Verteilung)'}">${seat.pinned ? '📌' : '📍'}</button>
+            <button class="seat-ctrl seat-unseat" title="Platz freigeben">×</button>
+            <div class="seat-student-name"></div>
+            ${badges ? `<div class="seat-badges">${badges}</div>` : ''}
+          `;
+          seatEl.querySelector('.seat-student-name').textContent = student.name;
+
+          seatEl.querySelector('.seat-pin').addEventListener('click', e => {
+            e.stopPropagation();
+            pushHistory();
+            seat.pinned = !seat.pinned;
+            saveState();
+            renderRoom();
+          });
+
+          seatEl.querySelector('.seat-unseat').addEventListener('click', e => {
+            e.stopPropagation();
+            pushHistory();
+            seat.studentId = null;
+            seat.pinned = false;
+            saveState();
+            renderAll();
+          });
+
+          seatEl.addEventListener('dragstart', e => {
+            e.stopPropagation();
+            e.dataTransfer.setData('text/plain', JSON.stringify({
+              kind: 'seat',
+              studentId: student.id,
+              fromDeskId: desk.id,
+              fromSeatIdx: seatIdx
+            }));
+            e.dataTransfer.effectAllowed = 'move';
+          });
+        } else {
+          seatEl.innerHTML = '<span class="seat-empty-lbl">Frei</span>';
+        }
+
+        // Click to assign selected student
+        seatEl.addEventListener('click', e => {
+          e.stopPropagation();
+          if (ui.selectedStudentId) {
+            assignStudentToSeat(ui.selectedStudentId, desk.id, seatIdx);
+            ui.selectedStudentId = null;
+            renderAll();
+          } else {
+            ui.selectedDeskId = desk.id;
+            renderRoom();
+            updateDeskDock();
+          }
+        });
+
+        // Drop target for students
+        seatEl.addEventListener('dragover', e => {
+          e.preventDefault();
+          seatEl.classList.add('drop-hover');
+        });
+        seatEl.addEventListener('dragleave', () => seatEl.classList.remove('drop-hover'));
+        seatEl.addEventListener('drop', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          seatEl.classList.remove('drop-hover');
+          try {
+            const payload = JSON.parse(e.dataTransfer.getData('text/plain'));
+            if (payload && payload.studentId) {
+              assignStudentToSeat(payload.studentId, desk.id, seatIdx, payload.fromDeskId, payload.fromSeatIdx);
+              renderAll();
+            }
+          } catch (_) {}
+        });
+
+        el.appendChild(seatEl);
+      });
+
+      // Right-click rotates desk 90°
+      el.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        ui.selectedDeskId = desk.id;
+        rotateSelectedDesk();
+      });
+
+      // Pointer drag for moving desk
+      el.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        if (e.target.closest('.seat-ctrl')) return;
+        // If user starts dragging a student from an occupied seat (HTML5 drag), don't hijack unless dragging desk border/empty seat
+        if (e.target.closest('.seat.occupied') && e.target.closest('.seat.occupied').draggable) {
+          // Select desk on click, let HTML5 drag handle student move
+          ui.selectedDeskId = desk.id;
+          updateDeskDock();
+          return;
+        }
+        startDeskDrag(e, desk, el);
+      });
+
+      layer.appendChild(el);
+    });
+
+    $('statSeats').textContent = totalSeats;
+    $('statSeated').textContent = occupiedSeats;
+    $('statFree').textContent = Math.max(0, totalSeats - occupiedSeats);
+    updateDeskDock();
+  }
+
+  function updateDeskDock() {
+    const hasSel = !!ui.selectedDeskId && getActiveClass().desks.some(d => d.id === ui.selectedDeskId);
+    $('btnRotateDesk').disabled = !hasSel;
+    $('btnDuplicateDesk').disabled = !hasSel;
+  }
+
+  function renderAll() {
+    renderClassPicker();
+    renderStudents();
+    renderRoom();
+    updateUndoRedoButtons();
+  }
+
+  // --- Student Assignment ---
+  function assignStudentToSeat(studentId, targetDeskId, targetSeatIdx, fromDeskId = null, fromSeatIdx = null) {
+    const cls = getActiveClass();
+    const targetDesk = cls.desks.find(d => d.id === targetDeskId);
+    if (!targetDesk) return;
+    const targetSeat = targetDesk.seats[targetSeatIdx];
+    if (!targetSeat) return;
+
+    // Find current seat of student if any
+    let prevSeat = null;
+    if (fromDeskId !== null && fromSeatIdx !== null) {
+      const fd = cls.desks.find(d => d.id === fromDeskId);
+      if (fd) prevSeat = fd.seats[fromSeatIdx];
+    } else {
+      for (const d of cls.desks) {
+        for (const s of d.seats) {
+          if (s.studentId === studentId) { prevSeat = s; break; }
+        }
+        if (prevSeat) break;
+      }
+    }
+
+    if (prevSeat === targetSeat) return;
+
+    pushHistory();
+    const displacedId = targetSeat.studentId;
+    const displacedPinned = targetSeat.pinned;
+
+    targetSeat.studentId = studentId;
+    targetSeat.pinned = prevSeat ? prevSeat.pinned : false;
+
+    if (prevSeat) {
+      prevSeat.studentId = displacedId || null;
+      prevSeat.pinned = displacedId ? displacedPinned : false;
+    }
+
+    saveState();
+  }
+
+  // --- Desk Dragging with Alignment Guides & Trash ---
+  function startDeskDrag(e, desk, el) {
+    e.preventDefault();
+    const cls = getActiveClass();
+    ui.selectedDeskId = desk.id;
+    document.querySelectorAll('.desk.selected').forEach(n => n.classList.remove('selected'));
+    el.classList.add('selected', 'dragging');
+    updateDeskDock();
+
+    const dim = deskDims(desk);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origDispX = ui.teacherView ? (cls.roomW - desk.x - dim.w) : desk.x;
+    const origDispY = ui.teacherView ? (cls.roomH - desk.y - dim.h) : desk.y;
+    let moved = false;
+    let overTrash = false;
+
+    const guideV = $('guideV');
+    const guideH = $('guideH');
+    const trashEl = $('trashZone');
+
+    function onMove(ev) {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 4) {
+        moved = true;
+        pushHistory();
+      }
+      if (!moved) return;
+
+      let nx = clamp(snap(origDispX + dx), 10, cls.roomW - dim.w - 10);
+      let ny = clamp(snap(origDispY + dy), 46, cls.roomH - dim.h - 26);
+
+      // Alignment guide check against other desks
+      let snapV = null, snapH = null;
+      cls.desks.forEach(other => {
+        if (other.id === desk.id) return;
+        const od = deskDims(other);
+        const ox = ui.teacherView ? (cls.roomW - other.x - od.w) : other.x;
+        const oy = ui.teacherView ? (cls.roomH - other.y - od.h) : other.y;
+        if (Math.abs(nx - ox) <= 10) { nx = ox; snapV = ox; }
+        if (Math.abs(ny - oy) <= 10) { ny = oy; snapH = oy; }
+      });
+
+      guideV.style.display = snapV !== null ? 'block' : 'none';
+      if (snapV !== null) guideV.style.left = snapV + 'px';
+      guideH.style.display = snapH !== null ? 'block' : 'none';
+      if (snapH !== null) guideH.style.top = snapH + 'px';
+
+      el.style.left = nx + 'px';
+      el.style.top = ny + 'px';
+
+      desk.x = ui.teacherView ? (cls.roomW - nx - dim.w) : nx;
+      desk.y = ui.teacherView ? (cls.roomH - ny - dim.h) : ny;
+
+      const tRect = trashEl.getBoundingClientRect();
+      overTrash = (ev.clientX >= tRect.left - 12 && ev.clientX <= tRect.right + 12 &&
+                   ev.clientY >= tRect.top - 12 && ev.clientY <= tRect.bottom + 12);
+      trashEl.classList.toggle('active', overTrash);
+    }
+
+    function onUp() {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      el.classList.remove('dragging');
+      guideV.style.display = 'none';
+      guideH.style.display = 'none';
+      trashEl.classList.remove('active');
+
+      if (overTrash) {
+        cls.desks = cls.desks.filter(d => d.id !== desk.id);
+        ui.selectedDeskId = null;
+        saveState();
+        renderAll();
+        showToast('Tisch gelöscht (Strg+Z zum Rückgängigmachen)');
+      } else if (moved) {
+        saveState();
+        renderRoom();
+      }
+    }
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
+
+  // --- Room Resizing with Mouse ---
+  function initRoomResize(handleEl, mode) {
+    handleEl.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const cls = getActiveClass();
+      pushHistory();
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = cls.roomW;
+      const startH = cls.roomH;
+
+      const roomEl = $('room');
+      const overlay = $('roomSizeOverlay');
+      roomEl.classList.add('resizing');
+      handleEl.classList.add('active');
+      overlay.classList.add('visible');
+
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (mode === 'e' || mode === 'se') {
+          cls.roomW = clamp(snap(startW + dx), MIN_W, MAX_W);
+        }
+        if (mode === 's' || mode === 'se') {
+          cls.roomH = clamp(snap(startH + dy), MIN_H, MAX_H);
+        }
+        // Keep desks inside room boundaries
+        cls.desks.forEach(d => {
+          const dim = deskDims(d);
+          d.x = clamp(d.x, 10, Math.max(10, cls.roomW - dim.w - 10));
+          d.y = clamp(d.y, 46, Math.max(46, cls.roomH - dim.h - 26));
+        });
+        renderRoom();
+      }
+
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        roomEl.classList.remove('resizing');
+        handleEl.classList.remove('active');
+        overlay.classList.remove('visible');
+        saveState();
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+  }
+
+  // --- Desk Creation, Rotation, Duplication, Presets ---
+  function addDesk(type) {
+    const cls = getActiveClass();
+    pushHistory();
+    const size = DESK_SIZES[type];
+    const x = clamp(snap((cls.roomW - size.w) / 2 + (Math.random() * 60 - 30)), 20, cls.roomW - size.w - 20);
+    const y = clamp(snap((cls.roomH - size.h) / 2 + (Math.random() * 60 - 30)), 60, cls.roomH - size.h - 40);
+    const desk = {
+      id: uid('d'),
+      type,
+      x, y, rot: 0,
+      seats: type === 'double'
+        ? [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+        : [{ studentId: null, pinned: false }]
+    };
+    cls.desks.push(desk);
+    ui.selectedDeskId = desk.id;
+    saveState();
+    renderRoom();
+  }
+
+  function addDeskRow() {
+    const cls = getActiveClass();
+    pushHistory();
+    const dw = DESK_SIZES.double.w, dh = DESK_SIZES.double.h;
+    const cols = 3;
+    const gapX = Math.max(24, Math.min(70, Math.floor((cls.roomW - cols * dw - 100) / 2)));
+    const totalW = cols * dw + 2 * gapX;
+    const startX = snap(Math.max(20, (cls.roomW - totalW) / 2));
+    let maxY = 40;
+    cls.desks.forEach(d => { maxY = Math.max(maxY, d.y + deskDims(d).h); });
+    const y = clamp(snap(maxY + 40), 80, cls.roomH - dh - 30);
+
+    for (let c = 0; c < cols; c++) {
+      cls.desks.push({
+        id: uid('d'),
+        type: 'double',
+        x: clamp(snap(startX + c * (dw + gapX)), 20, cls.roomW - dw - 20),
+        y,
+        rot: 0,
+        seats: [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+      });
+    }
+    saveState();
+    renderRoom();
+    showToast('Bankreihe mit 6 Plätzen hinzugefügt');
+  }
+
+  function rotateSelectedDesk() {
+    const cls = getActiveClass();
+    const desk = cls.desks.find(d => d.id === ui.selectedDeskId);
+    if (!desk) return;
+    pushHistory();
+    const oldDim = deskDims(desk);
+    const cx = desk.x + oldDim.w / 2;
+    const cy = desk.y + oldDim.h / 2;
+    desk.rot = (desk.rot + 90) % 360;
+    const newDim = deskDims(desk);
+    desk.x = clamp(snap(cx - newDim.w / 2), 10, cls.roomW - newDim.w - 10);
+    desk.y = clamp(snap(cy - newDim.h / 2), 46, cls.roomH - newDim.h - 26);
+    saveState();
+    renderRoom();
+  }
+
+  function duplicateSelectedDesk() {
+    const cls = getActiveClass();
+    const desk = cls.desks.find(d => d.id === ui.selectedDeskId);
+    if (!desk) return;
+    pushHistory();
+    const dim = deskDims(desk);
+    const copy = {
+      id: uid('d'),
+      type: desk.type,
+      x: clamp(desk.x + 20, 10, cls.roomW - dim.w - 10),
+      y: clamp(desk.y + 20, 46, cls.roomH - dim.h - 26),
+      rot: desk.rot,
+      seats: desk.seats.map(() => ({ studentId: null, pinned: false }))
+    };
+    cls.desks.push(copy);
+    ui.selectedDeskId = copy.id;
+    saveState();
+    renderRoom();
+  }
+
+  function deleteSelectedDesk() {
+    if (!ui.selectedDeskId) return;
+    const cls = getActiveClass();
+    pushHistory();
+    cls.desks = cls.desks.filter(d => d.id !== ui.selectedDeskId);
+    ui.selectedDeskId = null;
+    saveState();
+    renderAll();
+    showToast('Tisch entfernt');
+  }
+
+  function applyLayoutPreset(preset) {
+    if (!preset) return;
+    const cls = getActiveClass();
+    pushHistory();
+    const w = cls.roomW, h = cls.roomH;
+    const dw = DESK_SIZES.double.w, dh = DESK_SIZES.double.h;
+    let newDesks = [];
+
+    if (preset === 'rows') {
+      newDesks = createRowsDesks(w, h);
+    } else if (preset === 'groups') {
+      const gx = [snap(w * 0.25 - dw / 2), snap(w * 0.75 - dw / 2)];
+      const gy = [110, snap(h * 0.56)];
+      gx.forEach(x => {
+        gy.forEach(y => {
+          newDesks.push({
+            id: uid('d'), type: 'double',
+            x: clamp(x, 20, w - dw - 20), y: clamp(y, 70, h - dh * 2 - 40), rot: 0,
+            seats: [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+          });
+          newDesks.push({
+            id: uid('d'), type: 'double',
+            x: clamp(x, 20, w - dw - 20), y: clamp(y + dh + 6, 70, h - dh - 30), rot: 0,
+            seats: [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+          });
+        });
+      });
+    } else if (preset === 'u') {
+      // Left vertical column
+      for (let i = 0; i < 3; i++) {
+        newDesks.push({
+          id: uid('d'), type: 'double',
+          x: 40, y: clamp(100 + i * (dw + 16), 80, h - dw - 40), rot: 90,
+          seats: [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+        });
+      }
+      // Right vertical column
+      for (let i = 0; i < 3; i++) {
+        newDesks.push({
+          id: uid('d'), type: 'double',
+          x: clamp(w - dh - 40, 200, w - dh - 20), y: clamp(100 + i * (dw + 16), 80, h - dw - 40), rot: 90,
+          seats: [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+        });
+      }
+      // Back horizontal row
+      const backY = clamp(snap(h - dh - 50), 200, h - dh - 30);
+      const mid1 = snap(w / 2 - dw - 10);
+      const mid2 = snap(w / 2 + 10);
+      [mid1, mid2].forEach(x => {
+        newDesks.push({
+          id: uid('d'), type: 'double',
+          x: clamp(x, 120, w - dw - 120), y: backY, rot: 0,
+          seats: [{ studentId: null, pinned: false }, { studentId: null, pinned: false }]
+        });
+      });
+    } else if (preset === 'empty') {
+      newDesks = [];
+    }
+
+    cls.desks = newDesks;
+    ui.selectedDeskId = null;
+    saveState();
+    renderAll();
+    showToast('Tischanordnung angewendet');
+  }
+
+  // --- Smart Assignment Algorithm (Front, Back, Prefer, Avoid, Pinned) ---
+  function smartAssign() {
+    const cls = getActiveClass();
+    if (!cls.students.length) { showToast('Bitte zuerst Kinder eintragen.'); return; }
+
+    const allSeats = [];
+    cls.desks.forEach(d => {
+      const dim = deskDims(d);
+      d.seats.forEach((s, idx) => {
+        allSeats.push({
+          desk: d,
+          seatIdx: idx,
+          seat: s,
+          cx: d.x + dim.w / 2,
+          cy: d.y + dim.h / 2
+        });
+      });
+    });
+
+    if (!allSeats.length) { showToast('Keine Plätze im Raum vorhanden.'); return; }
+
+    pushHistory();
+
+    const pinnedStudentIds = new Set();
+    const freeSlots = [];
+    allSeats.forEach((slot, i) => {
+      slot.slotIdx = i;
+      if (slot.seat.pinned && slot.seat.studentId) {
+        pinnedStudentIds.add(slot.seat.studentId);
+      } else {
+        slot.seat.studentId = null;
+        freeSlots.push(slot);
+      }
+    });
+
+    const toPlace = cls.students.filter(s => !pinnedStudentIds.has(s.id));
+    if (!toPlace.length) {
+      saveState();
+      renderAll();
+      showToast('Alle Kinder sind bereits fixiert.');
+      return;
+    }
+
+    // Determine Y range for front / back scoring
+    const ys = allSeats.map(s => s.cy);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanY = Math.max(1, maxY - minY);
+
+    // Precompute neighbor weights between all seat indices
+    const neighborPairs = []; // [i, j, isSameDesk]
+    for (let i = 0; i < allSeats.length; i++) {
+      for (let j = i + 1; j < allSeats.length; j++) {
+        const a = allSeats[i], b = allSeats[j];
+        if (a.desk.id === b.desk.id) {
+          neighborPairs.push([i, j, true]);
+        } else if (Math.hypot(a.cx - b.cx, a.cy - b.cy) < 150) {
+          neighborPairs.push([i, j, false]);
+        }
+      }
+    }
+
+    const studentById = new Map(cls.students.map(s => [s.id, s]));
+
+    function scoreAssignment(assignArr) {
+      let score = 0;
+      for (let i = 0; i < allSeats.length; i++) {
+        const sid = assignArr[i];
+        if (!sid) continue;
+        const st = studentById.get(sid);
+        if (!st) continue;
+        const normY = (allSeats[i].cy - minY) / spanY; // 0 = very front, 1 = very back
+        if (st.position === 'front') {
+          score += (1 - normY) * 140;
+          if (normY > 0.35) score -= 120 * normY;
+        } else if (st.position === 'back') {
+          score += normY * 140;
+          if (normY < 0.65) score -= 120 * (1 - normY);
+        }
+      }
+      for (const [i, j, sameDesk] of neighborPairs) {
+        const sidA = assignArr[i], sidB = assignArr[j];
+        if (!sidA || !sidB) continue;
+        const stA = studentById.get(sidA);
+        const stB = studentById.get(sidB);
+        if (!stA || !stB) continue;
+
+        const avoid = stA.avoid.includes(sidB) || stB.avoid.includes(sidA);
+        if (avoid) score -= sameDesk ? 500 : 220;
+
+        const prefer = stA.prefer.includes(sidB) || stB.prefer.includes(sidA);
+        if (prefer) score += sameDesk ? 180 : 60;
+      }
+      return score;
+    }
+
+    // Multi-restart stochastic hill-climbing
+    const freeIndices = freeSlots.map(s => s.slotIdx);
+    const baseAssign = allSeats.map(s => (s.seat.pinned ? s.seat.studentId : null));
+
+    let bestAssign = null;
+    let bestScore = -Infinity;
+
+    const restarts = 28;
+    const stepsPerRestart = Math.min(350, freeIndices.length * 16 + 60);
+
+    for (let r = 0; r < restarts; r++) {
+      const cur = baseAssign.slice();
+      const shuffled = toPlace.slice().sort(() => Math.random() - 0.5);
+      const shuffledSlots = freeIndices.slice().sort(() => Math.random() - 0.5);
+      for (let k = 0; k < Math.min(shuffled.length, shuffledSlots.length); k++) {
+        cur[shuffledSlots[k]] = shuffled[k].id;
+      }
+      let curScore = scoreAssignment(cur);
+
+      for (let step = 0; step < stepsPerRestart && freeIndices.length >= 2; step++) {
+        const aIdx = freeIndices[Math.floor(Math.random() * freeIndices.length)];
+        const bIdx = freeIndices[Math.floor(Math.random() * freeIndices.length)];
+        if (aIdx === bIdx || (cur[aIdx] === null && cur[bIdx] === null)) continue;
+
+        const tmp = cur[aIdx]; cur[aIdx] = cur[bIdx]; cur[bIdx] = tmp;
+        const nextScore = scoreAssignment(cur);
+        if (nextScore >= curScore) {
+          curScore = nextScore;
+        } else {
+          cur[bIdx] = cur[aIdx]; cur[aIdx] = tmp;
+        }
+      }
+
+      if (curScore > bestScore) {
+        bestScore = curScore;
+        bestAssign = cur;
+      }
+    }
+
+    if (bestAssign) {
+      allSeats.forEach((slot, i) => {
+        if (!slot.seat.pinned) slot.seat.studentId = bestAssign[i] || null;
+      });
+    }
+
+    saveState();
+    renderAll();
+
+    // Check remaining conflicts
+    let conflicts = 0;
+    cls.desks.forEach(d => {
+      d.seats.forEach((s, idx) => {
+        if (s.studentId) {
+          const st = studentById.get(s.studentId);
+          if (hasConflict(cls, st, d, idx)) conflicts++;
+        }
+      });
+    });
+
+    showToast(conflicts === 0
+      ? '✨ Smart verteilt – alle Regeln optimal berücksichtigt!'
+      : `✨ Smart verteilt (${Math.ceil(conflicts / 2)} Regelkonflikt(e) nicht vollständig lösbar)`);
+  }
+
+  // --- Modals ---
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+  });
+
+  // Names & CSV Modal
+  function openNamesModal() {
+    const cls = getActiveClass();
+    $('namesTextarea').value = cls.students.map(s => s.name).join('\n');
+    $('csvInfo').textContent = '';
+    openModal('modalNames');
+  }
+
+  function saveNamesFromModal() {
+    const cls = getActiveClass();
+    const lines = $('namesTextarea').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    pushHistory();
+
+    // Preserve existing student objects (and their rules/seats) by matching name
+    const pool = new Map();
+    cls.students.forEach(s => {
+      const k = s.name.toLowerCase();
+      if (!pool.has(k)) pool.set(k, []);
+      pool.get(k).push(s);
+    });
+
+    const nextStudents = [];
+    const keptIds = new Set();
+    lines.forEach(name => {
+      const k = name.toLowerCase();
+      const existingList = pool.get(k);
+      if (existingList && existingList.length) {
+        const reused = existingList.shift();
+        reused.name = name;
+        nextStudents.push(reused);
+        keptIds.add(reused.id);
+      } else {
+        const fresh = { id: uid('s'), name, position: 'any', prefer: [], avoid: [] };
+        nextStudents.push(fresh);
+        keptIds.add(fresh.id);
+      }
+    });
+
+    // Clean removed students from seats & rules
+    cls.desks.forEach(d => {
+      d.seats.forEach(s => {
+        if (s.studentId && !keptIds.has(s.studentId)) {
+          s.studentId = null;
+          s.pinned = false;
+        }
+      });
+    });
+    nextStudents.forEach(s => {
+      s.prefer = s.prefer.filter(id => keptIds.has(id));
+      s.avoid = s.avoid.filter(id => keptIds.has(id));
+    });
+
+    cls.students = nextStudents;
+    saveState();
+    renderAll();
+    closeModal('modalNames');
+    showToast(`${nextStudents.length} Kinder übernommen`);
+  }
+
+  function handleCsvFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      const rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const sep = text.includes(';') ? ';' : (text.includes('\t') ? '\t' : ',');
+      const extracted = [];
+      rawLines.forEach((line, idx) => {
+        const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+        if (idx === 0 && /^(name|vorname|nachname|schüler|kind)/i.test(cols[0])) return;
+        if (cols.length >= 2 && cols[0] && cols[1] && !/^\d+[a-z]?$/i.test(cols[1])) {
+          extracted.push(`${cols[0]} ${cols[1]}`);
+        } else if (cols[0]) {
+          extracted.push(cols[0]);
+        }
+      });
+      if (extracted.length) {
+        const existing = $('namesTextarea').value.trim();
+        $('namesTextarea').value = existing ? (existing + '\n' + extracted.join('\n')) : extracted.join('\n');
+        $('csvInfo').textContent = `${extracted.length} Namen aus „${file.name}“ geladen`;
+      } else {
+        $('csvInfo').textContent = 'Keine Namen in der Datei gefunden.';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  // Rules Modal
+  function openRulesModal(studentId) {
+    const cls = getActiveClass();
+    const st = cls.students.find(s => s.id === studentId);
+    if (!st) return;
+
+    ui.editingRulesStudentId = studentId;
+    ui.editingRulesPos = st.position || 'any';
+    ui.editingRulesPrefer = new Set(st.prefer || []);
+    ui.editingRulesAvoid = new Set(st.avoid || []);
+
+    $('rulesModalTitle').textContent = `Regeln für ${st.name}`;
+    renderRulesModalControls();
+    openModal('modalRules');
+  }
+
+  function renderRulesModalControls() {
+    const cls = getActiveClass();
+    const stId = ui.editingRulesStudentId;
+
+    document.querySelectorAll('#posSelector .pos-option').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.pos === ui.editingRulesPos);
+    });
+
+    const prefBox = $('preferPicker');
+    const avoidBox = $('avoidPicker');
+    prefBox.innerHTML = '';
+    avoidBox.innerHTML = '';
+
+    const others = cls.students.filter(s => s.id !== stId);
+    if (!others.length) {
+      prefBox.textContent = 'Keine weiteren Kinder vorhanden.';
+      avoidBox.textContent = 'Keine weiteren Kinder vorhanden.';
+      return;
+    }
+
+    others.forEach(o => {
+      const pChip = document.createElement('button');
+      pChip.type = 'button';
+      pChip.className = 'pick-chip' + (ui.editingRulesPrefer.has(o.id) ? ' prefer-active' : '');
+      pChip.textContent = o.name;
+      pChip.addEventListener('click', () => {
+        if (ui.editingRulesPrefer.has(o.id)) ui.editingRulesPrefer.delete(o.id);
+        else { ui.editingRulesPrefer.add(o.id); ui.editingRulesAvoid.delete(o.id); }
+        renderRulesModalControls();
+      });
+      prefBox.appendChild(pChip);
+
+      const aChip = document.createElement('button');
+      aChip.type = 'button';
+      aChip.className = 'pick-chip' + (ui.editingRulesAvoid.has(o.id) ? ' avoid-active' : '');
+      aChip.textContent = o.name;
+      aChip.addEventListener('click', () => {
+        if (ui.editingRulesAvoid.has(o.id)) ui.editingRulesAvoid.delete(o.id);
+        else { ui.editingRulesAvoid.add(o.id); ui.editingRulesPrefer.delete(o.id); }
+        renderRulesModalControls();
+      });
+      avoidBox.appendChild(aChip);
+    });
+  }
+
+  function saveRulesModal() {
+    const cls = getActiveClass();
+    const st = cls.students.find(s => s.id === ui.editingRulesStudentId);
+    if (!st) return;
+    pushHistory();
+    st.position = ui.editingRulesPos;
+    st.prefer = Array.from(ui.editingRulesPrefer);
+    st.avoid = Array.from(ui.editingRulesAvoid);
+    saveState();
+    renderAll();
+    closeModal('modalRules');
+    showToast(`Regeln für ${st.name} gespeichert`);
+  }
+
+  // Class Modal
+  function openClassModal(mode) {
+    ui.classModalMode = mode;
+    const cls = getActiveClass();
+    if (mode === 'new') {
+      $('classModalTitle').textContent = 'Neue Klasse anlegen';
+      $('classNameInput').value = '';
+      $('btnDeleteClass').style.display = 'none';
+    } else {
+      $('classModalTitle').textContent = 'Klasse bearbeiten';
+      $('classNameInput').value = cls.name;
+      $('btnDeleteClass').style.display = state.classes.length > 1 ? 'inline-flex' : 'none';
+    }
+    openModal('modalClass');
+    setTimeout(() => $('classNameInput').focus(), 60);
+  }
+
+  function saveClassModal() {
+    const name = $('classNameInput').value.trim();
+    if (!name) return;
+    if (ui.classModalMode === 'new') {
+      const nc = createDefaultClass(name, false);
+      state.classes.push(nc);
+      state.activeClassId = nc.id;
+      ui.history = []; ui.future = [];
+      showToast(`Klasse „${name}“ erstellt`);
+    } else {
+      const cls = getActiveClass();
+      cls.name = name;
+      showToast(`Umbenannt in „${name}“`);
+    }
+    saveState();
+    renderAll();
+    closeModal('modalClass');
+  }
+
+  function deleteActiveClass() {
+    if (state.classes.length <= 1) return;
+    const cls = getActiveClass();
+    state.classes = state.classes.filter(c => c.id !== cls.id);
+    state.activeClassId = state.classes[0].id;
+    ui.history = []; ui.future = [];
+    saveState();
+    renderAll();
+    closeModal('modalClass');
+    showToast(`Klasse „${cls.name}“ gelöscht`);
+  }
+
+  // --- High-Res Canvas Renderer & Pure-JS A4 PDF Generator ---
+  function renderPlanToCanvas(showBadges = true) {
+    const cls = getActiveClass();
+    // A4 Landscape at ~210 DPI: 2480 x 1754
+    const W = 2480, H = 1754;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Paper background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Header bar
+    const padX = 110, padTop = 90, headerH = 110;
+    ctx.fillStyle = '#1f232a';
+    ctx.font = '800 54px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`Sitzplan · ${cls.name}`, padX, padTop + 26);
+
+    const viewLabel = ui.teacherView ? 'Lehrerperspektive (Tafel unten)' : 'Schülerperspektive (Tafel oben)';
+    const dateStr = new Date().toLocaleDateString('de-DE');
+    ctx.fillStyle = '#666a73';
+    ctx.font = '600 28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${viewLabel}  ·  ${fmtMeters(cls.roomW)} × ${fmtMeters(cls.roomH)}  ·  ${dateStr}`, W - padX, padTop + 26);
+
+    // Subtle divider
+    ctx.strokeStyle = '#e2ddd2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(padX, padTop + 74);
+    ctx.lineTo(W - padX, padTop + 74);
+    ctx.stroke();
+
+    // Compute room scale to fit nicely inside printable area
+    const areaX = padX;
+    const areaY = padTop + headerH;
+    const areaW = W - padX * 2;
+    const areaH = H - areaY - 90;
+
+    const scale = Math.min(areaW / cls.roomW, areaH / cls.roomH);
+    const drawW = cls.roomW * scale;
+    const drawH = cls.roomH * scale;
+    const offX = areaX + (areaW - drawW) / 2;
+    const offY = areaY + (areaH - drawH) / 2;
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Room box
+    roundRect(offX, offY, drawW, drawH, 24);
+    ctx.fillStyle = '#fdfcf9';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#c8bfb0';
+    ctx.stroke();
+
+    // Chalkboard
+    const bw = 240 * scale, bh = 28 * scale;
+    const bx = offX + (drawW - bw) / 2;
+    const by = ui.teacherView ? (offY + drawH - bh - 18 * scale) : (offY + 18 * scale);
+    roundRect(bx, by, bw, bh, 8 * scale);
+    ctx.fillStyle = '#254035';
+    ctx.fill();
+    ctx.lineWidth = 3 * scale;
+    ctx.strokeStyle = '#8f6b47';
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 ${Math.max(16, 13 * scale)}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TAFEL', bx + bw / 2, by + bh / 2);
+
+    // Desks & Seats
+    cls.desks.forEach(desk => {
+      const dim = deskDims(desk);
+      const dispX = ui.teacherView ? (cls.roomW - desk.x - dim.w) : desk.x;
+      const dispY = ui.teacherView ? (cls.roomH - desk.y - dim.h) : desk.y;
+
+      const x = offX + dispX * scale;
+      const y = offY + dispY * scale;
+      const w = dim.w * scale;
+      const h = dim.h * scale;
+
+      roundRect(x, y, w, h, 10 * scale);
+      ctx.fillStyle = '#f2e2c8';
+      ctx.fill();
+      ctx.lineWidth = 2.5 * scale;
+      ctx.strokeStyle = '#cbb089';
+      ctx.stroke();
+
+      const pad = 6 * scale;
+      const gap = 6 * scale;
+      const n = desk.seats.length;
+      const seatIndices = desk.seats.map((_, i) => i);
+      if (ui.teacherView) seatIndices.reverse();
+
+      seatIndices.forEach((seatIdx, posIdx) => {
+        const seat = desk.seats[seatIdx];
+        const st = seat.studentId ? cls.students.find(s => s.id === seat.studentId) : null;
+
+        let sx, sy, sw, sh;
+        if (dim.vertical) {
+          sw = w - pad * 2;
+          sh = (h - pad * 2 - gap * (n - 1)) / n;
+          sx = x + pad;
+          sy = y + pad + posIdx * (sh + gap);
+        } else {
+          sw = (w - pad * 2 - gap * (n - 1)) / n;
+          sh = h - pad * 2;
+          sx = x + pad + posIdx * (sw + gap);
+          sy = y + pad;
+        }
+
+        roundRect(sx, sy, sw, sh, 6 * scale);
+        ctx.fillStyle = st ? '#ffffff' : '#faf6ee';
+        ctx.fill();
+        ctx.lineWidth = 1.6 * scale;
+        ctx.strokeStyle = st ? '#cfc4b0' : '#ddd2be';
+        ctx.stroke();
+
+        if (st) {
+          // Fit student name neatly
+          let fontSize = Math.min(26, Math.max(15, 14 * scale));
+          ctx.fillStyle = '#1f232a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+          while (ctx.measureText(st.name).width > sw - 12 * scale && fontSize > 11) {
+            fontSize -= 1;
+            ctx.font = `700 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+          }
+
+          let badgeStr = '';
+          if (showBadges) {
+            if (st.position === 'front') badgeStr += '⭐';
+            if (st.position === 'back') badgeStr += '🔽';
+            if (seat.pinned) badgeStr += '📌';
+          }
+
+          if (badgeStr) {
+            ctx.fillText(st.name, sx + sw / 2, sy + sh / 2 - fontSize * 0.35);
+            ctx.font = `600 ${Math.max(11, fontSize * 0.68)}px system-ui, sans-serif`;
+            ctx.fillText(badgeStr, sx + sw / 2, sy + sh / 2 + fontSize * 0.6);
+          } else {
+            ctx.fillText(st.name, sx + sw / 2, sy + sh / 2);
+          }
+        }
+      });
+    });
+
+    // Footer
+    ctx.fillStyle = '#9a9da6';
+    ctx.font = '500 22px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Erstellt mit Sitzplatz Atelier Pro', W / 2, H - 36);
+
+    return canvas;
+  }
+
+  // Dependency-free PDF 1.4 builder embedding JPEG image on A4 Landscape (841.89 x 595.28 pt)
+  function buildA4LandscapePdfBlob(canvas) {
+    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    const b64 = jpegDataUrl.split(',')[1];
+    const binStr = atob(b64);
+    const imgBytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+    const enc = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let byteLen = 0;
+
+    function pushStr(str) {
+      const b = enc.encode(str);
+      parts.push(b);
+      byteLen += b.length;
+    }
+    function pushBytes(b) {
+      parts.push(b);
+      byteLen += b.length;
+    }
+
+    pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+    // Obj 1: Catalog
+    offsets.push(byteLen);
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    // Obj 2: Pages
+    offsets.push(byteLen);
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+    // Obj 3: Page (A4 Landscape: 841.89 x 595.28)
+    offsets.push(byteLen);
+    pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+
+    // Obj 4: Image XObject
+    offsets.push(byteLen);
+    pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes);
+    pushStr('\nendstream\nendobj\n');
+
+    // Obj 5: Content stream drawing image full-page
+    const content = 'q\n841.89 0 0 595.28 0 0 cm\n/Im0 Do\nQ\n';
+    offsets.push(byteLen);
+    pushStr(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`);
+
+    // XRef table
+    const xrefPos = byteLen;
+    pushStr(`xref\n0 ${offsets.length}\n`);
+    pushStr('0000000000 65535 f \n');
+    for (let i = 1; i < offsets.length; i++) {
+      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+
+    pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  function refreshPrintPreview() {
+    const showBadges = $('chkShowBadgesPrint').checked;
+    const canvas = renderPlanToCanvas(showBadges);
+    ui.lastCanvas = canvas;
+    ui.lastCanvasDataUrl = canvas.toDataURL('image/png');
+    $('printPreviewImg').src = ui.lastCanvasDataUrl;
+    const cls = getActiveClass();
+    $('printMetaText').textContent = `A4 Querformat · ${cls.name} · ${ui.teacherView ? 'Lehrerblick' : 'Schülerblick'}`;
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 300);
+  }
+
+  // --- Wire Events ---
+  $('classPicker').addEventListener('change', e => {
+    state.activeClassId = e.target.value;
+    ui.selectedDeskId = null;
+    ui.selectedStudentId = null;
+    ui.history = []; ui.future = [];
+    saveState();
+    renderAll();
+  });
+
+  $('btnNewClass').addEventListener('click', () => openClassModal('new'));
+  $('btnEditClass').addEventListener('click', () => openClassModal('edit'));
+  $('btnSaveClass').addEventListener('click', saveClassModal);
+  $('btnDeleteClass').addEventListener('click', deleteActiveClass);
+  $('classNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveClassModal(); });
+
+  $('btnEditNames').addEventListener('click', openNamesModal);
+  $('btnSaveNames').addEventListener('click', saveNamesFromModal);
+  $('btnCsvPick').addEventListener('click', () => $('csvFileInput').click());
+  $('csvFileInput').addEventListener('change', e => {
+    handleCsvFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  $('tabAll').addEventListener('click', () => {
+    ui.filter = 'all';
+    $('tabAll').classList.add('active');
+    $('tabUnseated').classList.remove('active');
+    renderStudents();
+  });
+  $('tabUnseated').addEventListener('click', () => {
+    ui.filter = 'unseated';
+    $('tabUnseated').classList.add('active');
+    $('tabAll').classList.remove('active');
+    renderStudents();
+  });
+
+  // Drop student back onto sidebar to unseat
+  const sList = $('studentList');
+  sList.addEventListener('dragover', e => { e.preventDefault(); sList.classList.add('drop-active'); });
+  sList.addEventListener('dragleave', () => sList.classList.remove('drop-active'));
+  sList.addEventListener('drop', e => {
+    e.preventDefault();
+    sList.classList.remove('drop-active');
+    try {
+      const payload = JSON.parse(e.dataTransfer.getData('text/plain'));
+      if (payload && payload.kind === 'seat') {
+        const cls = getActiveClass();
+        const fd = cls.desks.find(d => d.id === payload.fromDeskId);
+        if (fd && fd.seats[payload.fromSeatIdx]) {
+          pushHistory();
+          fd.seats[payload.fromSeatIdx].studentId = null;
+          fd.seats[payload.fromSeatIdx].pinned = false;
+          saveState();
+          renderAll();
+        }
+      }
+    } catch (_) {}
+  });
+
+  // Position selector in Rules modal
+  document.querySelectorAll('#posSelector .pos-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ui.editingRulesPos = btn.dataset.pos;
+      renderRulesModalControls();
+    });
+  });
+  $('btnSaveRules').addEventListener('click', saveRulesModal);
+
+  // Room tools
+  $('btnAddSingle').addEventListener('click', () => addDesk('single'));
+  $('btnAddDouble').addEventListener('click', () => addDesk('double'));
+  $('btnAddRow').addEventListener('click', addDeskRow);
+  $('layoutPreset').addEventListener('change', e => {
+    if (e.target.value) {
+      applyLayoutPreset(e.target.value);
+      e.target.value = '';
+    }
+  });
+  $('btnUndo').addEventListener('click', undo);
+  $('btnRedo').addEventListener('click', redo);
+  $('btnRotateDesk').addEventListener('click', rotateSelectedDesk);
+  $('btnDuplicateDesk').addEventListener('click', duplicateSelectedDesk);
+  $('trashZone').addEventListener('click', deleteSelectedDesk);
+
+  $('btnSmartAssign').addEventListener('click', smartAssign);
+  $('btnUnseatAll').addEventListener('click', () => {
+    const cls = getActiveClass();
+    pushHistory();
+    cls.desks.forEach(d => d.seats.forEach(s => { if (!s.pinned) s.studentId = null; }));
+    saveState();
+    renderAll();
+    showToast('Alle unfixierten Plätze freigegeben');
+  });
+
+  $('btnPerspective').addEventListener('click', () => {
+    ui.teacherView = !ui.teacherView;
+    renderRoom();
+  });
+
+  $('btnResetRoomSize').addEventListener('click', () => {
+    const cls = getActiveClass();
+    pushHistory();
+    cls.roomW = DEFAULT_W;
+    cls.roomH = DEFAULT_H;
+    cls.desks.forEach(d => {
+      const dim = deskDims(d);
+      d.x = clamp(d.x, 10, cls.roomW - dim.w - 10);
+      d.y = clamp(d.y, 46, cls.roomH - dim.h - 26);
+    });
+    saveState();
+    renderRoom();
+    showToast('Raumgröße auf Standard (10,0 m × 6,8 m) zurückgesetzt');
+  });
+
+  // Deselect desk when clicking empty room
+  $('room').addEventListener('click', e => {
+    if (e.target === $('room') || e.target === $('desksLayer')) {
+      ui.selectedDeskId = null;
+      renderRoom();
+    }
+  });
+
+  // Print & PDF Modal
+  $('btnPrintPdf').addEventListener('click', () => {
+    refreshPrintPreview();
+    openModal('modalPrint');
+  });
+  $('chkShowBadgesPrint').addEventListener('change', refreshPrintPreview);
+  $('btnDownloadPdf').addEventListener('click', () => {
+    const cls = getActiveClass();
+    const safeName = cls.name.replace(/[^a-z0-9äöüß_-]+/gi, '_');
+    const blob = buildA4LandscapePdfBlob(ui.lastCanvas || renderPlanToCanvas($('chkShowBadgesPrint').checked));
+    triggerDownload(blob, `Sitzplan_${safeName}.pdf`);
+    showToast('PDF heruntergeladen');
+  });
+  $('btnDownloadPng').addEventListener('click', () => {
+    const cls = getActiveClass();
+    const safeName = cls.name.replace(/[^a-z0-9äöüß_-]+/gi, '_');
+    const canvas = ui.lastCanvas || renderPlanToCanvas($('chkShowBadgesPrint').checked);
+    canvas.toBlob(blob => {
+      if (blob) triggerDownload(blob, `Sitzplan_${safeName}.png`);
+      showToast('PNG heruntergeladen');
+    }, 'image/png');
+  });
+  $('btnDirectPrint').addEventListener('click', () => {
+    const url = ui.lastCanvasDataUrl || renderPlanToCanvas($('chkShowBadgesPrint').checked).toDataURL('image/png');
+    $('directPrintImg').src = url;
+    setTimeout(() => window.print(), 120);
+  });
+
+  // Backup Modal
+  $('btnBackup').addEventListener('click', () => {
+    $('backupStatusMsg').textContent = '';
+    openModal('modalBackup');
+  });
+  $('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const d = new Date().toISOString().slice(0, 10);
+    triggerDownload(blob, `Sitzplatz_Atelier_Sicherung_${d}.json`);
+    $('backupStatusMsg').textContent = 'Sicherungsdatei wurde heruntergeladen.';
+  });
+  $('btnImportJson').addEventListener('click', () => $('jsonFileInput').click());
+  $('jsonFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(String(reader.result || '{}'));
+        if (!imported || !Array.isArray(imported.classes)) throw new Error('Ungültiges Format');
+        let added = 0;
+        imported.classes.forEach(c => {
+          c.id = uid('cls');
+          c.roomW = clamp(c.roomW || DEFAULT_W, MIN_W, MAX_W);
+          c.roomH = clamp(c.roomH || DEFAULT_H, MIN_H, MAX_H);
+          state.classes.push(c);
+          added++;
+        });
+        if (added) {
+          state.activeClassId = state.classes[state.classes.length - 1].id;
+          saveState();
+          renderAll();
+          $('backupStatusMsg').textContent = `${added} Klasse(n) erfolgreich hinzugefügt!`;
+        }
+      } catch (err) {
+        $('backupStatusMsg').textContent = 'Fehler: Datei konnte nicht gelesen werden.';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  $('btnHelp').addEventListener('click', () => openModal('modalHelp'));
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea, select')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+    if (e.key.toLowerCase() === 'r' && ui.selectedDeskId) { e.preventDefault(); rotateSelectedDesk(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && ui.selectedDeskId) { e.preventDefault(); deleteSelectedDesk(); return; }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && ui.selectedDeskId) {
+      e.preventDefault();
+      const cls = getActiveClass();
+      const desk = cls.desks.find(d => d.id === ui.selectedDeskId);
+      if (!desk) return;
+      const dim = deskDims(desk);
+      const step = e.shiftKey ? 40 : 20;
+      const dir = ui.teacherView ? -1 : 1;
+      if (e.key === 'ArrowLeft') desk.x = clamp(desk.x - step * dir, 10, cls.roomW - dim.w - 10);
+      if (e.key === 'ArrowRight') desk.x = clamp(desk.x + step * dir, 10, cls.roomW - dim.w - 10);
+      if (e.key === 'ArrowUp') desk.y = clamp(desk.y - step * dir, 46, cls.roomH - dim.h - 26);
+      if (e.key === 'ArrowDown') desk.y = clamp(desk.y + step * dir, 46, cls.roomH - dim.h - 26);
+      saveState();
+      renderRoom();
+    }
+  });
+
+  // Init resize handles
+  initRoomResize($('resizeE'), 'e');
+  initRoomResize($('resizeS'), 's');
+  initRoomResize($('resizeSE'), 'se');
+
+  // Boot
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>

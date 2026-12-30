@@ -72,8 +72,10 @@
 
     const scaledW = Math.ceil(rawW * zoom) + 130;
     const scaledH = Math.ceil(rawH * zoom) + 130;
-    els.sizer.style.width = Math.max(els.viewport.clientWidth, scaledW) + 'px';
-    els.sizer.style.height = Math.max(els.viewport.clientHeight, scaledH) + 'px';
+    const vw = els.viewport ? els.viewport.clientWidth : 800;
+    const vh = els.viewport ? els.viewport.clientHeight : 600;
+    els.sizer.style.width = Math.max(vw, scaledW) + 'px';
+    els.sizer.style.height = Math.max(vh, scaledH) + 'px';
 
     els.dimWidth.textContent = formatMeters(cls.room.widthM);
     els.dimDepth.textContent = formatMeters(cls.room.depthM);

@@ -1221,9 +1221,18 @@
     animRaf = requestAnimationFrame(animate);
   }
 
+  function deactivate() {
+    isActive = false;
+    if (animRaf) {
+      cancelAnimationFrame(animRaf);
+      animRaf = 0;
+    }
+  }
+
   SAP.scene3d = {
     init,
     activate,
+    deactivate,
     rebuild,
     handleResize,
     setCameraPreset

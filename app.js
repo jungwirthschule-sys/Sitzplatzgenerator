@@ -438,6 +438,7 @@
     // 2D / 3D Umschalter
     document.getElementById('btn-mode-2d').addEventListener('click', () => {
       SAP.state.ui.mode = '2d';
+      if (SAP.scene3d && SAP.scene3d.deactivate) SAP.scene3d.deactivate();
       SAP.store.save();
       syncUiState();
       SAP.planner2d.render();
@@ -666,6 +667,14 @@
       toast('Alle Fotos entfernt');
     });
 
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      SAP.store.resetToDemo();
+      SAP.planner2d.cancelSwap();
+      refreshAll();
+      SAP.planner2d.fitRoomToViewport();
+      toast('Demo-Klasse mit Porträts wiederhergestellt', 'success');
+    });
+
     // Tastenkürzel
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -694,16 +703,25 @@
   }
 
   function boot() {
-    bindEvents();
-    SAP.planner2d.init();
-    if (SAP.scene3d) SAP.scene3d.init();
-    refreshAll();
-    if (SAP.state.ui.mode === '3d' && SAP.scene3d) {
-      SAP.scene3d.activate();
+    try {
+      bindEvents();
+      SAP.planner2d.init();
+      if (SAP.scene3d) SAP.scene3d.init();
+      refreshAll();
+      if (SAP.state.ui.mode === '3d' && SAP.scene3d) {
+        SAP.scene3d.activate();
+      }
+      SAP.app.booted = true;
+    } catch (err) {
+      var b = document.getElementById('boot-error-banner');
+      if (b) {
+        b.textContent = '⚠️ Startfehler: ' + (err && err.message ? err.message : String(err));
+        b.classList.remove('hidden');
+      }
     }
   }
 
-  SAP.app = { refreshAll, toast, openModal, closeModal, syncUiState };
+  SAP.app = { refreshAll, toast, openModal, closeModal, syncUiState, booted: false };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

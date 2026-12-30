@@ -183,11 +183,15 @@
   }
 
   function normalizeState(raw) {
-    if (!raw || !Array.isArray(raw.classes) || raw.classes.length === 0) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.classes)) {
+      return createInitialState();
+    }
+    const validClasses = raw.classes.filter(c => c && typeof c === 'object');
+    if (validClasses.length === 0) {
       return createInitialState();
     }
     const clean = {
-      activeClassId: raw.activeClassId || raw.classes[0].id,
+      activeClassId: raw.activeClassId || validClasses[0].id,
       ui: Object.assign({
         mode: '2d',
         dragMode: 'desk',
@@ -195,48 +199,81 @@
         theme3d: 'warm',
         gazeTarget: 'teacher',
         sidebarOpen: window.innerWidth >= 1050
-      }, raw.ui || {}),
-      classes: raw.classes.map((c, idx) => {
-        const w = Number(c.room && c.room.widthM) || 9.0;
-        const d = Number(c.room && c.room.depthM) || 7.0;
-        const td = c.teacherDesk || {};
+      }, (raw.ui && typeof raw.ui === 'object') ? raw.ui : {}),
+      classes: validClasses.map((c, idx) => {
+        // Alte Pixel-Schemata (z.B. width: 900) automatisch in Meter umrechnen
+        let rawW = Number(c.room && (c.room.widthM || c.room.width || c.room.w)) || 9.0;
+        let rawD = Number(c.room && (c.room.depthM || c.room.depth || c.room.height || c.room.h)) || 7.0;
+        if (rawW > 30) rawW = rawW / 100;
+        if (rawD > 30) rawD = rawD / 100;
+        const w = +Math.min(16, Math.max(5, rawW)).toFixed(2);
+        const d = +Math.min(14, Math.max(4.5, rawD)).toFixed(2);
+
+        const td = (c.teacherDesk && typeof c.teacherDesk === 'object') ? c.teacherDesk : {};
+        let tdX = typeof td.x === 'number' ? td.x : (w - 1.45);
+        let tdY = typeof td.y === 'number' ? td.y : 1.05;
+        if (tdX > 25) tdX = tdX / 100;
+        if (tdY > 25) tdY = tdY / 100;
+        tdX = +Math.min(w - 0.5, Math.max(0.5, tdX)).toFixed(2);
+        tdY = +Math.min(d - 0.5, Math.max(0.5, tdY)).toFixed(2);
+
+        const students = Array.isArray(c.students)
+          ? c.students.filter(st => st && typeof st === 'object').map((st, sIdx) => ({
+              id: st.id || uid('s'),
+              name: String(st.name || 'Kind ' + (sIdx + 1)),
+              color: st.color || pickColor(sIdx),
+              photo: typeof st.photo === 'string' ? st.photo : '',
+              pinned: !!st.pinned,
+              posRule: ['any', 'front', 'back'].includes(st.posRule) ? st.posRule : 'any',
+              partnerId: typeof st.partnerId === 'string' ? st.partnerId : '',
+              avoidId: typeof st.avoidId === 'string' ? st.avoidId : ''
+            }))
+          : [];
+        const validStudentIds = new Set(students.map(s => s.id));
+
+        const desks = Array.isArray(c.desks)
+          ? c.desks.filter(dk => dk && typeof dk === 'object').map(dk => {
+              const type = SAP.DESK_SPECS[dk.type] ? dk.type : 'double';
+              const seatCount = SAP.DESK_SPECS[type].seats;
+              const rawSeats = Array.isArray(dk.seats) ? dk.seats.slice(0, seatCount) : [];
+              const seats = rawSeats.map(item => {
+                let sid = null;
+                if (typeof item === 'string') sid = item;
+                else if (item && typeof item === 'object') sid = item.studentId || item.id || null;
+                return sid && validStudentIds.has(sid) ? sid : null;
+              });
+              while (seats.length < seatCount) seats.push(null);
+
+              let dx = typeof dk.x === 'number' ? dk.x : w / 2;
+              let dy = typeof dk.y === 'number' ? dk.y : d / 2;
+              if (dx > 25) dx = dx / 100;
+              if (dy > 25) dy = dy / 100;
+              dx = +Math.min(w - 0.45, Math.max(0.45, dx)).toFixed(2);
+              dy = +Math.min(d - 0.45, Math.max(0.55, dy)).toFixed(2);
+
+              return {
+                id: dk.id || uid('d'),
+                type,
+                x: dx,
+                y: dy,
+                rot: ((Number(dk.rot) || 0) % 360 + 360) % 360,
+                seats
+              };
+            })
+          : [];
+
         return {
           id: c.id || uid('cls'),
-          name: c.name || ('Klasse ' + (idx + 1)),
-          room: {
-            widthM: Math.min(16, Math.max(5, w)),
-            depthM: Math.min(14, Math.max(4.5, d))
-          },
+          name: String(c.name || ('Klasse ' + (idx + 1))),
+          room: { widthM: w, depthM: d },
           teacherDesk: {
             visible: td.visible !== false,
-            x: typeof td.x === 'number' ? td.x : +(w - 1.45).toFixed(2),
-            y: typeof td.y === 'number' ? td.y : 1.05,
-            rot: Number(td.rot) || 0
+            x: tdX,
+            y: tdY,
+            rot: ((Number(td.rot) || 0) % 360 + 360) % 360
           },
-          desks: Array.isArray(c.desks) ? c.desks.map(dk => {
-            const type = SAP.DESK_SPECS[dk.type] ? dk.type : 'double';
-            const seatCount = SAP.DESK_SPECS[type].seats;
-            const seats = Array.isArray(dk.seats) ? dk.seats.slice(0, seatCount) : [];
-            while (seats.length < seatCount) seats.push(null);
-            return {
-              id: dk.id || uid('d'),
-              type,
-              x: typeof dk.x === 'number' ? dk.x : w / 2,
-              y: typeof dk.y === 'number' ? dk.y : d / 2,
-              rot: Number(dk.rot) || 0,
-              seats
-            };
-          }) : [],
-          students: Array.isArray(c.students) ? c.students.map((st, sIdx) => ({
-            id: st.id || uid('s'),
-            name: String(st.name || 'Kind ' + (sIdx + 1)),
-            color: st.color || pickColor(sIdx),
-            photo: st.photo || '',
-            pinned: !!st.pinned,
-            posRule: ['any', 'front', 'back'].includes(st.posRule) ? st.posRule : 'any',
-            partnerId: st.partnerId || '',
-            avoidId: st.avoidId || ''
-          })) : []
+          desks,
+          students
         };
       })
     };
@@ -665,6 +702,11 @@
         };
         reader.readAsDataURL(file);
       });
+    },
+    resetToDemo() {
+      this.pushUndo();
+      SAP.state = createInitialState();
+      this.save();
     },
     createDefaultClass
   };

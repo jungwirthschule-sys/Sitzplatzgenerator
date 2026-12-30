@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sitzplatz Atelier Pro</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3.1" />
 </head>
 <body>
+  <div id="boot-error-banner" class="boot-error-banner hidden" role="alert"></div>
+
   <div id="app-shell">
     <!-- TOPBAR -->
     <header id="topbar">
@@ -31,7 +33,7 @@
 
       <div class="topbar-group">
         <div class="segmented" role="tablist" aria-label="Ansichtsmodus">
-          <button id="btn-mode-2d" class="seg-btn active" role="tab" aria-selected="true">📐 2D-Planer</button>
+          <button id="btn-mode-2d" class="seg-btn active" role="tab" aria-selected="true">📐 2D</button>
           <button id="btn-mode-3d" class="seg-btn" role="tab" aria-selected="false">🧊 3D-Raum</button>
         </div>
       </div>
@@ -43,7 +45,7 @@
         </div>
 
         <div class="dropdown" id="export-wrap">
-          <button id="btn-export-menu" class="btn btn-primary">⬇ Export ▾</button>
+          <button id="btn-export-menu" class="btn btn-primary btn-sm">⬇ Export ▾</button>
           <div class="dropdown-menu" id="export-menu">
             <button id="btn-exp-pdf" class="dropdown-item">📄 A4-PDF (Querformat)</button>
             <button id="btn-exp-png" class="dropdown-item">🖼️ A4-PNG herunterladen</button>
@@ -52,13 +54,15 @@
         </div>
 
         <div class="dropdown" id="backup-wrap">
-          <button id="btn-backup-menu" class="btn btn-ghost">💾 Backup ▾</button>
+          <button id="btn-backup-menu" class="btn btn-ghost btn-sm">💾 Daten ▾</button>
           <div class="dropdown-menu" id="backup-menu">
             <button id="btn-json-export" class="dropdown-item">⬇ JSON-Backup speichern</button>
             <button id="btn-json-import" class="dropdown-item">⬆ JSON-Backup laden</button>
             <div class="dropdown-sep"></div>
             <button id="btn-demo-photos" class="dropdown-item">🧑 Demo-Porträts laden</button>
             <button id="btn-clear-photos" class="dropdown-item">🧹 Alle Fotos entfernen</button>
+            <div class="dropdown-sep"></div>
+            <button id="btn-reset-demo" class="dropdown-item">↺ Demo-Klasse zurücksetzen</button>
           </div>
         </div>
         <input type="file" id="file-json-import" accept=".json,application/json" hidden />
@@ -67,7 +71,7 @@
 
     <!-- MAIN BODY -->
     <div id="main-layout">
-      <!-- SCHMALE LINKE SEITENLEISTE (236px) -->
+      <!-- SCHMALE LINKE SEITENLEISTE (228px) -->
       <aside id="sidebar" aria-label="Schülerverwaltung">
         <div class="sidebar-head">
           <div class="sidebar-title-row">
@@ -247,11 +251,30 @@
   <!-- Three.js r128 UMD -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-  <!-- Modulare App-Skripte (ohne Build-Tool, GitHub Pages & Offline-kompatibel) -->
-  <script src="js/state.js"></script>
-  <script src="js/planner2d.js"></script>
-  <script src="js/scene3d.js"></script>
-  <script src="js/export.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Flache Modul-Struktur (alle Dateien im selben Ordner -> kein Unterordner-Fehler bei GitHub-Upload) -->
+  <script src="state.js?v=3.1"></script>
+  <script src="planner2d.js?v=3.1"></script>
+  <script src="scene3d.js?v=3.1"></script>
+  <script src="export.js?v=3.1"></script>
+  <script src="app.js?v=3.1"></script>
+
+  <!-- Selbsttest: Zeigt eine klare Meldung, falls eine Datei auf GitHub fehlt -->
+  <script>
+    window.addEventListener('load', function () {
+      var missing = [];
+      if (!window.SAP || !window.SAP.store) missing.push('state.js');
+      if (!window.SAP || !window.SAP.planner2d) missing.push('planner2d.js');
+      if (!window.SAP || !window.SAP.scene3d) missing.push('scene3d.js');
+      if (!window.SAP || !window.SAP.exporter) missing.push('export.js');
+      if (!window.SAP || !window.SAP.app || !window.SAP.app.booted) missing.push('app.js');
+      if (missing.length) {
+        var b = document.getElementById('boot-error-banner');
+        if (b) {
+          b.textContent = '⚠️ Folgende Dateien wurden im Hauptordner nicht gefunden oder blockiert: ' + missing.join(', ') + '. Bitte alle 7 entpackten Dateien gemeinsam in denselben Ordner (bzw. direkt ins GitHub-Hauptverzeichnis) hochladen.';
+          b.classList.remove('hidden');
+        }
+      }
+    });
+  </script>
 </body>
 </html>
